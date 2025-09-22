@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>CYBER KANBAN TERMINAL</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background: #0a0a0a;
+            background: -webkit-linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100%;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: #0a0a0a;
+            background: -webkit-linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            background-attachment: fixed;
+            color: #00d4ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated cyber background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 25% 25%, #00d4ff15 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, #ff008015 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, #8000ff15 0%, transparent 50%);
+            z-index: -2;
+            animation: cyberShift 15s ease-in-out infinite alternate;
+        }
+
+        /* Grid overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridPulse 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes cyberShift {
+            0% { filter: hue-rotate(0deg) brightness(1); }
+            50% { filter: hue-rotate(180deg) brightness(1.2); }
+            100% { filter: hue-rotate(360deg) brightness(1); }
+        }
+
+        @keyframes gridPulse {
+            from { opacity: 0.3; }
+            to { opacity: 0.8; }
+        }
+
+        .dashboard {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(255, 0, 128, 0.1) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid transparent;
+            border-image: linear-gradient(45deg, #00d4ff, #ff0080, #8000ff) 1;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+            animation: scanLine 4s infinite;
+        }
+
+        @keyframes scanLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5em;
+            font-weight: 900;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(45deg, #00d4ff, #ff0080, #8000ff, #00d4ff);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 50px #00d4ff80;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            animation: textShimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes textShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* セクションヘッダー */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* フッターセクション */
+        .footer-section {
+            margin-top: 40px;
+            padding: 30px;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-create {
+            background: linear-gradient(45deg, #00d4ff, #ff0080);
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            text-shadow: none;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-create:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            position: relative;
+            z-index: 1;
+            box-shadow:
+                0 0 10px rgba(0, 212, 255, 0.2),
+                inset 0 0 10px rgba(0, 212, 255, 0.05);
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        /* 接続状態のアニメーション */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                box-shadow:
+                    0 0 10px rgba(0, 255, 136, 0.4),
+                    inset 0 0 10px rgba(0, 255, 136, 0.1);
+            }
+            50% {
+                opacity: 0.7;
+                box-shadow:
+                    0 0 20px rgba(0, 255, 136, 0.6),
+                    inset 0 0 15px rgba(0, 255, 136, 0.15);
+            }
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+            51%, 100% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes reconnecting {
+            0%, 100% {
+                opacity: 1;
+                box-shadow:
+                    0 0 10px rgba(255, 170, 0, 0.4),
+                    inset 0 0 10px rgba(255, 170, 0, 0.1);
+            }
+            33% {
+                opacity: 0.6;
+                box-shadow:
+                    0 0 15px rgba(255, 170, 0, 0.6),
+                    inset 0 0 12px rgba(255, 170, 0, 0.15);
+            }
+            66% {
+                opacity: 0.8;
+                box-shadow:
+                    0 0 20px rgba(255, 170, 0, 0.5),
+                    inset 0 0 15px rgba(255, 170, 0, 0.12);
+            }
+        }
+
+        .copyright {
+            text-align: center;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.8em;
+            color: #666666;
+            opacity: 0.7;
+            letter-spacing: 0.5px;
+        }
+
+        /* 接続状態別のスタイル */
+        .connected {
+            color: #00ff88;
+            border-color: #00ff88;
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+
+        .disconnected {
+            color: #ff4444;
+            border-color: #ff4444;
+            animation: blink 1s infinite;
+            box-shadow:
+                0 0 10px rgba(255, 68, 68, 0.4),
+                inset 0 0 10px rgba(255, 68, 68, 0.1);
+        }
+
+        .connecting {
+            color: #ffaa00;
+            border-color: #ffaa00;
+            animation: reconnecting 1.5s infinite ease-in-out;
+        }
+
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .kanban-section {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.03) 0%, rgba(255, 0, 128, 0.03) 100%);
+            backdrop-filter: blur(15px);
+            border: 2px solid transparent;
+            border-image: linear-gradient(45deg, #00d4ff50, #ff008050) 1;
+            padding: 30px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2em;
+            font-weight: 700;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 0 20px #00d4ff50;
+        }
+
+        .task-form {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            border-radius: 8px;
+            box-shadow:
+                0 0 30px rgba(0, 212, 255, 0.1),
+                inset 0 0 30px rgba(0, 212, 255, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #00d4ff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            text-shadow: 0 0 10px #00d4ff50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #333;
+            color: #00d4ff;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.1em;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow:
+                0 0 20px #00d4ff30,
+                inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: 2px solid;
+            background: transparent;
+            color: #00d4ff;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .btn-primary:hover {
+            background: #00d4ff;
+            color: #000;
+            box-shadow: 0 0 30px #00d4ff80;
+            text-shadow: none;
+        }
+
+        .btn-danger {
+            border-color: #ff0080;
+            color: #ff0080;
+        }
+
+        .btn-danger:hover {
+            background: #ff0080;
+            color: #000;
+            box-shadow: 0 0 30px #ff008080;
+        }
+
+        .btn-success {
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .btn-success:hover {
+            background: #00ff88;
+            color: #000;
+            box-shadow: 0 0 30px #00ff8880;
+        }
+
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .kanban-column {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 20, 40, 0.6) 100%);
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 60vh;
+            max-height: 60vh;
+            overflow-y: auto;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .kanban-column.todo {
+            border-image: linear-gradient(45deg, #ff0080, #ff008050) 1;
+            border-radius: 12px;
+        }
+
+        .kanban-column.in-progress {
+            border-image: linear-gradient(45deg, #ffaa00, #ffaa0050) 1;
+            border-radius: 12px;
+        }
+
+        .kanban-column.completed {
+            border-image: linear-gradient(45deg, #00ff88, #00ff8850) 1;
+            border-radius: 12px;
+        }
+
+        .kanban-column.drag-over {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.3) 0%, rgba(255, 0, 128, 0.3) 100%);
+            border-image: linear-gradient(45deg, #00d4ff, #ff0080) 1;
+            transform: scale(1.03);
+            box-shadow:
+                0 0 50px rgba(0, 212, 255, 0.6),
+                inset 0 0 50px rgba(0, 212, 255, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .kanban-column.drag-over::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 40%, rgba(0, 212, 255, 0.1) 50%, transparent 60%);
+            animation: shimmer 1s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .kanban-column.drag-invalid {
+            background: linear-gradient(135deg, rgba(255, 0, 128, 0.2) 0%, rgba(255, 128, 0, 0.2) 100%);
+            border-image: linear-gradient(45deg, #ff0080, #ff8000) 1;
+            transform: scale(0.98);
+            box-shadow: 0 0 30px rgba(255, 0, 128, 0.4);
+        }
+
+        .column-header {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            position: relative;
+        }
+
+        .column-header.todo {
+            color: #ff0080;
+            text-shadow: 0 0 15px #ff008050;
+        }
+
+        .column-header.in-progress {
+            color: #ffaa00;
+            text-shadow: 0 0 15px #ffaa0050;
+        }
+
+        .column-header.completed {
+            color: #00ff88;
+            text-shadow: 0 0 15px #00ff8850;
+        }
+
+        .task-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(45deg, #00d4ff, #ff0080);
+            color: #000;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: 900;
+        }
+
+        .task-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(255, 0, 128, 0.1) 100%);
+            backdrop-filter: blur(15px);
+            border: 2px solid transparent;
+            border-image: linear-gradient(45deg, #00d4ff30, #ff008030) 1;
+            border-radius: 8px;
+            padding: 12px 15px; /* 縮小されたパディング */
+            margin-bottom: 10px; /* 縮小されたマージン */
+            position: relative;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 3px 10px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(0, 212, 255, 0.1);
+            min-height: 50px; /* コンパクトな高さ */
+        }
+
+        /* シンプル化されたカード内容 */
+        .task-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 26px;
+        }
+
+        .task-title-simple {
+            color: #00d4ff;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.95em;
+            font-weight: 600;
+            flex: 1;
+            line-height: 1.3;
+            word-break: break-word;
+            margin: 0;
+            text-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+
+        /* 小型Editボタン - 控えめデザイン */
+        .btn-edit-mini {
+            background: transparent; /* 背景透明 */
+            border: none; /* ボーダーなし */
+            border-radius: 4px;
+            color: rgba(0, 212, 255, 0.6); /* 薄いシアン色 */
+            padding: 6px;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            opacity: 0.7; /* 通常時は控えめ */
+        }
+
+        /* HIGH優先度バッジ */
+        .priority-badge-high {
+            background: #ff0080;
+            color: white;
+            font-size: 0.6em;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-left: 6px;
+            margin-right: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 3px rgba(255, 0, 128, 0.6);
+            box-shadow: 0 0 8px rgba(255, 0, 128, 0.3);
+            flex-shrink: 0;
+        }
+
+        /* 締切日表示 */
+        .task-deadline {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.75em;
+            font-weight: 500;
+            margin-top: 4px;
+            padding-left: 2px;
+            opacity: 0.9;
+        }
+
+        .btn-edit-mini:hover {
+            background: rgba(0, 212, 255, 0.1); /* ホバー時のみ薄い背景 */
+            color: rgba(0, 212, 255, 1); /* ホバー時にフル色 */
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.4); /* 薄いグロー効果 */
+        }
+
+        .btn-edit-mini:active {
+            transform: scale(0.95);
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .btn-edit-mini svg {
+            transition: filter 0.3s ease;
+        }
+
+        .btn-edit-mini:hover svg {
+            filter: drop-shadow(0 0 3px rgba(0, 212, 255, 0.6));
+        }
+
+        /* タスクカードホバー時にEditボタンを強調 */
+        .task-card:hover .btn-edit-mini {
+            opacity: 1;
+            color: rgba(0, 212, 255, 0.8);
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-image: linear-gradient(45deg, #00d4ff, #ff0080) 1;
+            box-shadow:
+                0 15px 35px rgba(0, 0, 0, 0.4),
+                0 0 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg) scale(1.05);
+            cursor: grabbing;
+            z-index: 1000;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(0, 212, 255, 0.5);
+            transition: all 0.2s ease;
+            border: 2px solid #00d4ff;
+        }
+
+        .task-card.moving {
+            transform: scale(1.1) rotateX(15deg);
+            transition: all 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 2000;
+        }
+
+        /* カスタムドラッグモード用スタイル */
+        .kanban-column.custom-drop-zone-active {
+            position: relative;
+            border: 2px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .kanban-column.custom-drop-zone-active::after {
+            content: '▼ DROP HERE ▼';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9em;
+            font-weight: 700;
+            color: rgba(0, 255, 255, 0.6);
+            text-align: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 1;
+        }
+
+        .kanban-column.custom-drag-over {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.4) 0%, rgba(255, 0, 255, 0.4) 100%);
+            border-color: rgba(0, 255, 255, 0.8);
+            transform: scale(1.05);
+            box-shadow:
+                0 0 60px rgba(0, 255, 255, 0.8),
+                inset 0 0 60px rgba(0, 255, 255, 0.2);
+        }
+
+        .kanban-column.custom-drag-over::after {
+            opacity: 1;
+            color: rgba(0, 255, 255, 1);
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+            animation: pulse-glow 1s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        #custom-drag-ghost {
+            cursor: grabbing !important;
+            will-change: transform, opacity;
+        }
+
+        /* カスタムドラッグ中のカーソルスタイル */
+        body.custom-dragging {
+            cursor: grabbing !important;
+            user-select: none;
+        }
+
+        body.custom-dragging * {
+            cursor: grabbing !important;
+        }
+
+        /* iPad/タッチデバイス用スタイル */
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 44px; /* タッチに適したサイズ */
+                font-size: 0.9em;
+                padding: 12px 16px;
+            }
+
+            .status-select {
+                min-height: 44px;
+                font-size: 16px; /* Safari ズーム防止 */
+                padding: 8px;
+            }
+
+            .task-card {
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
+            }
+
+            /* タッチデバイス用Editボタン調整 */
+            .btn-edit-mini {
+                min-width: 32px; /* タッチターゲット拡大 */
+                height: 32px;
+                opacity: 0.8; /* タッチデバイスでは少し見やすく */
+                background: rgba(0, 212, 255, 0.05); /* ほんの薄い背景 */
+            }
+
+            .btn-edit-mini:active {
+                background: rgba(0, 212, 255, 0.2);
+                transform: scale(0.95);
+                opacity: 1;
+            }
+
+            /* タッチフィードバック */
+            .btn:active, .status-select:active {
+                transform: scale(0.98);
+                opacity: 0.8;
+            }
+
+            .task-card:active {
+                transform: scale(0.98);
+            }
+
+            /* タッチデバイスでタスクカードをタップした時 */
+            .task-card:active .btn-edit-mini {
+                opacity: 1;
+                color: rgba(0, 212, 255, 1);
+                background: rgba(0, 212, 255, 0.15);
+            }
+        }
+
+        /* Safari固有のタッチ対応 */
+        .btn, .status-select, .task-card {
+            -webkit-tap-highlight-color: rgba(0, 255, 255, 0.2);
+        }
+
+        /* iOS Safari特有の最適化 */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea, select {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        /* iOSでのバウンス効果を無効化 */
+        body {
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* iOS ズーム防止 */
+        input[type="text"], input[type="email"], input[type="password"], textarea, select {
+            font-size: 16px !important;
+        }
+
+        /* カスタムツールチップ（サイバーパンクスタイル） */
+        .task-title-simple {
+            position: relative;
+        }
+
+        .task-title-simple:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 20, 40, 0.95) 100%);
+            color: #00d4ff;
+            padding: 8px 12px;
+            border: 1px solid rgba(0, 212, 255, 0.5);
+            border-radius: 4px;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.8em;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            transform: translateY(-5px);
+            opacity: 0;
+            animation: tooltip-appear 0.3s ease forwards;
+            pointer-events: none;
+            max-width: 200px;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        @keyframes tooltip-appear {
+            from {
+                opacity: 0;
+                transform: translateY(-2px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-5px);
+            }
+        }
+
+        .task-card.dropping {
+            transform: scale(1) rotate(0deg);
+            transition: all 0.3s ease-out;
+        }
+
+        .task-card.priority-high {
+            border-left: 4px solid #ff0080;
+            box-shadow:
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                -4px 0 20px rgba(255, 0, 128, 0.3);
+        }
+
+        .task-card.priority-medium {
+            border-left: 4px solid #ffaa00;
+            box-shadow:
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                -4px 0 20px rgba(255, 170, 0, 0.3);
+        }
+
+        .task-card.priority-low {
+            border-left: 4px solid #00d4ff;
+            box-shadow:
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                -4px 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .task-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px #00d4ff30;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .task-title:hover {
+            color: #ff0080;
+            text-shadow: 0 0 15px #ff008050;
+            transform: scale(1.02);
+        }
+
+        .task-status-dropdown {
+            min-width: 120px;
+        }
+
+        .status-select {
+            width: 100%;
+            padding: 5px 8px;
+            background: rgba(0, 20, 40, 0.9);
+            border: 1px solid #333;
+            color: #00d4ff;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .status-select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px #00d4ff30;
+        }
+
+        .status-select:hover {
+            border-color: #ff0080;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.7em;
+            min-width: 60px;
+        }
+
+        .task-description {
+            color: #aaa;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            font-size: 0.95em;
+        }
+
+        .task-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+        }
+
+        .task-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-priority {
+            padding: 4px 10px;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            text-shadow: 0 0 5px currentColor;
+        }
+
+        .priority-high {
+            background: rgba(255, 0, 128, 0.2);
+            color: #ff0080;
+            border: 1px solid #ff0080;
+        }
+
+        .priority-medium {
+            background: rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+            border: 1px solid #ffaa00;
+        }
+
+        .priority-low {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+        }
+
+        .task-category {
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .task-date {
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .task-actions .btn {
+            padding: 8px 12px;
+            font-size: 0.7em;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .task-form-section {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05) 0%, rgba(255, 0, 128, 0.05) 100%);
+            backdrop-filter: blur(15px);
+            border: 2px solid transparent;
+            border-image: linear-gradient(45deg, #00d4ff50, #ff008050) 1;
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 20, 40, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid #00d4ff;
+            color: #00d4ff;
+            padding: 20px 25px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            box-shadow:
+                0 0 30px #00d4ff50,
+                inset 0 0 30px rgba(0, 212, 255, 0.1);
+            transform: translateX(calc(100% + 50px));
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 400px;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .notification.error {
+            border-color: #ff0080;
+            color: #ff0080;
+            box-shadow:
+                0 0 30px #ff008050,
+                inset 0 0 30px rgba(255, 0, 128, 0.1);
+        }
+
+        .notification.warning {
+            border-color: #ffaa00;
+            color: #ffaa00;
+            box-shadow:
+                0 0 30px #ffaa0050,
+                inset 0 0 30px rgba(255, 170, 0, 0.1);
+        }
+
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* モーダルスタイル */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(255, 0, 128, 0.1) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid transparent;
+            border-image: linear-gradient(45deg, #00d4ff, #ff0080) 1;
+            border-radius: 12px;
+            padding: 0;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.7);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 25px 30px 20px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00d4ff50;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #ff0080;
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #00d4ff;
+            transform: scale(1.2);
+            text-shadow: 0 0 15px currentColor;
+        }
+
+        .modal-body {
+            padding: 25px 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px 25px;
+            border-top: 2px solid rgba(0, 212, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-footer-left {
+            display: flex;
+        }
+
+        .modal-footer-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Deleteボタンスタイル */
+        .btn-danger-outline {
+            background: transparent;
+            border: 2px solid rgba(255, 0, 128, 0.6);
+            color: rgba(255, 0, 128, 0.8);
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-danger-outline:hover {
+            background: rgba(255, 0, 128, 0.1);
+            border-color: rgba(255, 0, 128, 1);
+            color: rgba(255, 0, 128, 1);
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.4);
+        }
+
+        .btn-danger-outline:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(100, 100, 100, 0.6);
+            border: 1px solid rgba(150, 150, 150, 0.6);
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(120, 120, 120, 0.8);
+            border-color: rgba(180, 180, 180, 0.8);
+        }
+
+        /* Delete確認ダイアログ */
+        .modal-confirm {
+            max-width: 450px;
+        }
+
+        .confirm-message {
+            color: #ffffff;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .confirm-task-name {
+            color: #00d4ff;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.2em;
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 6px;
+            margin: 15px 0;
+            word-break: break-word;
+        }
+
+        .confirm-warning {
+            color: rgba(255, 0, 128, 0.8);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.9em;
+            text-align: center;
+            font-style: italic;
+            margin-top: 15px;
+        }
+
+        /* タブレット（iPad）以上では3列レイアウト維持 */
+        @media (min-width: 768px) {
+            .kanban-board {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+
+            .kanban-column {
+                min-width: 280px;
+                max-width: none;
+            }
+        }
+
+        /* iPad Pro（1024px以上）での最適化 */
+        @media (min-width: 1024px) {
+            .kanban-board {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 25px;
+            }
+
+            .kanban-column {
+                min-width: 320px;
+                min-height: 60vh;
+                max-height: 60vh;
+            }
+        }
+
+        /* デスクトップ（1200px以上）での最適化 */
+        @media (min-width: 1200px) {
+            .kanban-board {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 30px;
+            }
+
+            .kanban-column {
+                min-width: 350px;
+            }
+        }
+
+        /* モバイル（767px以下）のみ縦並び */
+        @media (max-width: 767px) {
+            .kanban-board {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .kanban-column {
+                min-height: 40vh;
+                max-height: 40vh;
+            }
+        }
+
+        /* Safari/iPad/モバイル背景色強制適用 */
+        @media screen and (-webkit-min-device-pixel-ratio: 1) {
+            html, body {
+                background: #0a0a0a !important;
+                background: -webkit-linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background-attachment: fixed !important;
+            }
+        }
+
+        /* iPad/iPad Pro背景修正 */
+        @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) {
+            html, body {
+                background: #0a0a0a !important;
+                background: -webkit-linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background-attachment: fixed !important;
+                -webkit-background-size: cover !important;
+                background-size: cover !important;
+            }
+        }
+
+        /* タッチデバイス全般の背景色強制 */
+        @media (hover: none) and (pointer: coarse) {
+            html, body {
+                background: #0a0a0a !important;
+                background: -webkit-linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background-attachment: fixed !important;
+            }
+        }
+
+        /* モバイル専用の詳細調整 */
+        @media (max-width: 767px) {
+            html, body {
+                background: #0a0a0a !important;
+                background: -webkit-linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%) !important;
+                background-attachment: fixed !important;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+                letter-spacing: 2px;
+            }
+
+            .dashboard {
+                padding: 15px;
+            }
+
+            .kanban-section {
+                padding: 20px;
+            }
+
+            .task-form-section {
+                padding: 20px;
+            }
+
+            .section-title {
+                font-size: 1.5em;
+                margin-bottom: 20px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .section-title {
+                margin-bottom: 0;
+            }
+
+            .connection-status {
+                align-self: center;
+            }
+
+            .btn-create {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>◊ CYBER KANBAN TERMINAL ◊</h1>
+        </div>
+
+
+        <!-- Kanbanセクション（メイン表示エリア） -->
+        <div class="kanban-section">
+            <div class="section-header">
+                <h2 class="section-title">◊ CYBER KANBAN BOARD ◊</h2>
+                <div class="connection-status" id="connectionStatus">▲ CONNECTING...</div>
+            </div>
+
+
+                <!-- Kanbanボード -->
+                <div class="kanban-board">
+                    <!-- TODO Column -->
+                    <div class="kanban-column todo" data-status="Pending" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="column-header todo">
+                            TODO
+                            <span class="task-count" id="todoCount">0</span>
+                        </div>
+                        <div id="todoColumn" class="column-content">
+                            <!-- TODOタスクがここに表示されます -->
+                        </div>
+                    </div>
+
+                    <!-- IN PROGRESS Column -->
+                    <div class="kanban-column in-progress" data-status="In Progress" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="column-header in-progress">
+                            IN PROGRESS
+                            <span class="task-count" id="progressCount">0</span>
+                        </div>
+                        <div id="progressColumn" class="column-content">
+                            <!-- 進行中タスクがここに表示されます -->
+                        </div>
+                    </div>
+
+                    <!-- COMPLETED Column -->
+                    <div class="kanban-column completed" data-status="Completed" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="column-header completed">
+                            COMPLETED
+                            <span class="task-count" id="completedCount">0</span>
+                        </div>
+                        <div id="completedColumn" class="column-content">
+                            <!-- 完了タスクがここに表示されます -->
+                        </div>
+                    </div>
+                </div>
+        </div>
+
+        <!-- フッターセクション -->
+        <div class="footer-section">
+            <div class="footer-actions">
+                <button class="btn btn-create" onclick="goToCreatePage()">+ CREATE NEW</button>
+            </div>
+            <div class="copyright">
+                © 2025 Nakamura, Kosuke
+            </div>
+        </div>
+
+    </div>
+
+    <!-- タスク編集モーダル -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">◊ EDIT TASK ◊</h3>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="editTaskTitle">TASK NAME</label>
+                    <input type="text" id="editTaskTitle" placeholder="ENTER TASK NAME...">
+                </div>
+                <div class="form-group">
+                    <label for="editTaskDescription">DESCRIPTION</label>
+                    <textarea id="editTaskDescription" rows="3" placeholder="TASK DETAILS..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editTaskCategory">CATEGORY</label>
+                        <select id="editTaskCategory">
+                            <option value="General">GENERAL</option>
+                            <option value="Work">WORK</option>
+                            <option value="Personal">PERSONAL</option>
+                            <option value="Shopping">SHOPPING</option>
+                            <option value="Study">STUDY</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskPriority">PRIORITY</label>
+                        <select id="editTaskPriority">
+                            <option value="Low">LOW</option>
+                            <option value="Medium">MEDIUM</option>
+                            <option value="High">HIGH</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editTaskStatus">STATUS</label>
+                        <select id="editTaskStatus">
+                            <option value="Pending">TODO</option>
+                            <option value="In Progress">IN PROGRESS</option>
+                            <option value="Completed">COMPLETED</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskDueDate">DEADLINE</label>
+                        <input type="datetime-local" id="editTaskDueDate">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-left">
+                    <button class="btn btn-danger-outline" onclick="confirmDeleteTask()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                        </svg>
+                        DELETE TASK
+                    </button>
+                </div>
+                <div class="modal-footer-right">
+                    <button class="btn btn-primary" onclick="saveTaskChanges()">SAVE CHANGES</button>
+                    <button class="btn btn-secondary" onclick="closeEditModal()">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete確認ダイアログ -->
+    <div class="modal-overlay" id="deleteConfirmModal" style="display: none;">
+        <div class="modal-content modal-confirm">
+            <div class="modal-header">
+                <h3 class="modal-title">⚠️ CONFIRM DELETE</h3>
+            </div>
+            <div class="modal-body">
+                <p class="confirm-message">Are you sure you want to delete this task?</p>
+                <p class="confirm-task-name" id="confirmTaskName"></p>
+                <p class="confirm-warning">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-right">
+                    <button class="btn btn-danger" onclick="executeDeleteTask()">DELETE</button>
+                    <button class="btn btn-secondary" onclick="closeDeleteConfirm()">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知ポップアップ -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // WebSocket接続
+        let ws;
+        let draggedTask = null;
+        let currentEditingTask = null;
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+            ws.onopen = function() {
+                document.getElementById('connectionStatus').textContent = '◉ CONNECTED';
+                document.getElementById('connectionStatus').className = 'connection-status connected';
+                showNotification('WEBSOCKET CONNECTION ESTABLISHED', 'success');
+            };
+
+            ws.onmessage = function(event) {
+                const message = JSON.parse(event.data);
+                handleWebSocketMessage(message);
+            };
+
+            ws.onclose = function() {
+                document.getElementById('connectionStatus').textContent = '◯ DISCONNECTED';
+                document.getElementById('connectionStatus').className = 'connection-status disconnected';
+                showNotification('WEBSOCKET CONNECTION LOST', 'error');
+
+                // 5秒後に再接続を試行
+                setTimeout(connectWebSocket, 5000);
+            };
+
+            ws.onerror = function() {
+                showNotification('WEBSOCKET CONNECTION ERROR', 'error');
+            };
+        }
+
+        function handleWebSocketMessage(message) {
+            switch(message.type) {
+                case 'task_created':
+                case 'task_updated':
+                case 'task_deleted':
+                    loadTasks();
+                    break;
+                case 'overdue_notification':
+                    showNotification(`⚠ ${message.data.count} OVERDUE TASKS`, 'warning');
+                    break;
+                case 'upcoming_notification':
+                    showNotification(`⏰ ${message.data.count} TASKS DUE SOON`, 'warning');
+                    break;
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // API呼び出し関数
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showNotification(`API ERROR: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        // 強化されたドラッグ&ドロップ機能（リアルタイム対応）
+        let touchStartPos = null;
+        let touchedElement = null;
+        let ghostElement = null;
+        let originalParent = null;
+        let originalNextSibling = null;
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            const column = ev.currentTarget;
+
+            // 全ての列からdrag-overクラスを削除
+            document.querySelectorAll('.kanban-column').forEach(col => {
+                col.classList.remove('drag-over', 'drag-invalid');
+            });
+
+            // 現在の列にハイライト追加
+            column.classList.add('drag-over');
+        }
+
+        function drag(ev) {
+            const taskElement = ev.target;
+            draggedTask = {
+                id: taskElement.dataset.taskId,
+                element: taskElement,
+                originalStatus: taskElement.closest('.kanban-column').dataset.status
+            };
+
+            // 元の位置を記録（ロールバック用）
+            originalParent = taskElement.parentNode;
+            originalNextSibling = taskElement.nextSibling;
+
+            taskElement.classList.add('dragging');
+
+            // 正確なマウス位置でのドラッグイメージ設定
+            const rect = taskElement.getBoundingClientRect();
+            const mouseX = ev.clientX - rect.left;
+            const mouseY = ev.clientY - rect.top;
+
+            // 強化されたカスタムドラッグイメージを設定
+            const dragImage = taskElement.cloneNode(true);
+            dragImage.style.cssText = `
+                position: absolute;
+                top: -2000px;
+                left: -2000px;
+                width: ${rect.width}px;
+                height: ${rect.height}px;
+                transform: rotate(8deg) scale(1.1);
+                opacity: 0.85;
+                filter: drop-shadow(0 10px 25px rgba(0, 255, 255, 0.4)) drop-shadow(0 0 15px rgba(255, 0, 255, 0.3));
+                background: linear-gradient(135deg, rgba(0, 255, 255, 0.15), rgba(255, 0, 255, 0.15));
+                border: 2px solid rgba(0, 255, 255, 0.6);
+                border-radius: 8px;
+                z-index: 10000;
+                pointer-events: none;
+                box-sizing: border-box;
+            `;
+
+            document.body.appendChild(dragImage);
+
+            // マウス位置がタスクカードの中心になるようにオフセット調整
+            const offsetX = mouseX;
+            const offsetY = mouseY;
+            ev.dataTransfer.setDragImage(dragImage, offsetX, offsetY);
+
+            setTimeout(() => {
+                if (document.body.contains(dragImage)) {
+                    document.body.removeChild(dragImage);
+                }
+            }, 1);
+
+            showNotification('DRAG TO CHANGE STATUS', 'success');
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+
+            const targetColumn = ev.currentTarget;
+            const targetColumnContent = targetColumn.querySelector('.column-content');
+
+            // 全ての列からハイライトを削除
+            document.querySelectorAll('.kanban-column').forEach(col => {
+                col.classList.remove('drag-over', 'drag-invalid');
+            });
+
+            if (draggedTask) {
+                const newStatus = targetColumn.dataset.status;
+                const taskId = parseInt(draggedTask.id);
+                const taskElement = draggedTask.element;
+
+                // ドラッグ効果をリセット
+                taskElement.classList.remove('dragging');
+                taskElement.classList.add('moving');
+
+                // 即座にDOM更新（リアルタイム表示）
+                moveTaskToColumn(taskElement, targetColumnContent, newStatus);
+
+                // サーバーに更新を送信（非同期）
+                updateTaskStatusWithRollback(taskId, newStatus, taskElement);
+
+                draggedTask = null;
+                originalParent = null;
+                originalNextSibling = null;
+            }
+        }
+
+        // リアルタイムDOM更新関数
+        function moveTaskToColumn(taskElement, targetColumnContent, newStatus) {
+            // アニメーション効果
+            taskElement.style.transition = 'all 0.3s ease-out';
+            taskElement.style.transform = 'scale(1.1) rotateY(10deg)';
+            taskElement.style.opacity = '0.8';
+
+            setTimeout(() => {
+                // 新しい列に移動
+                targetColumnContent.appendChild(taskElement);
+
+                // ステータスドロップダウンを更新
+                const statusSelect = taskElement.querySelector('.status-select');
+                if (statusSelect) {
+                    statusSelect.value = newStatus;
+                }
+
+                // 移動完了アニメーション
+                taskElement.style.transform = 'scale(1) rotateY(0deg)';
+                taskElement.style.opacity = '1';
+
+                setTimeout(() => {
+                    taskElement.classList.remove('moving');
+                    taskElement.style.transition = '';
+                    taskElement.style.transform = '';
+                    taskElement.style.opacity = '';
+                }, 300);
+
+                // カウンタを即座に更新
+                updateColumnCounts();
+
+            }, 150);
+        }
+
+        // ドラッグオーバー効果をリセット
+        document.addEventListener('dragleave', function(e) {
+            if (e.target.classList.contains('kanban-column')) {
+                e.target.classList.remove('drag-over');
+            }
+        });
+
+        // 古いタッチイベント対応（改善版に置き換え済み）
+        function setupTouchEvents() {
+            // 新しいタッチハンドラーを使用するため無効化
+            // document.addEventListener('touchstart', handleTouchStart, { passive: false });
+            // document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            // document.addEventListener('touchend', handleTouchEnd, { passive: false });
+        }
+
+        function handleTouchStart(e) {
+            const taskCard = e.target.closest('.task-card');
+            if (!taskCard) return;
+
+            e.preventDefault();
+            touchedElement = taskCard;
+            touchStartPos = {
+                x: e.touches[0].clientX,
+                y: e.touches[0].clientY
+            };
+
+            // 長押し判定のタイマー
+            touchedElement.touchTimer = setTimeout(() => {
+                startTouchDrag(taskCard, e.touches[0]);
+            }, 500);
+        }
+
+        function handleTouchMove(e) {
+            if (!touchedElement) return;
+
+            const touch = e.touches[0];
+            const deltaX = Math.abs(touch.clientX - touchStartPos.x);
+            const deltaY = Math.abs(touch.clientY - touchStartPos.y);
+
+            // 移動距離が大きい場合は長押しキャンセル
+            if (deltaX > 10 || deltaY > 10) {
+                clearTimeout(touchedElement.touchTimer);
+            }
+
+            if (ghostElement) {
+                e.preventDefault();
+
+                // ゴースト要素を移動
+                ghostElement.style.left = (touch.clientX - 50) + 'px';
+                ghostElement.style.top = (touch.clientY - 50) + 'px';
+
+                // ドロップゾーンのハイライト
+                const element = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = element?.closest('.kanban-column');
+
+                document.querySelectorAll('.kanban-column').forEach(col => {
+                    col.classList.remove('drag-over');
+                });
+
+                if (dropZone) {
+                    dropZone.classList.add('drag-over');
+                }
+            }
+        }
+
+        function handleTouchEnd(e) {
+            if (touchedElement) {
+                clearTimeout(touchedElement.touchTimer);
+            }
+
+            if (ghostElement) {
+                const touch = e.changedTouches[0];
+                const element = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = element?.closest('.kanban-column');
+
+                if (dropZone && draggedTask) {
+                    const newStatus = dropZone.dataset.status;
+                    animateTaskMove(draggedTask.element, () => {
+                        updateTaskStatus(parseInt(draggedTask.id), newStatus);
+                    });
+                }
+
+                // クリーンアップ
+                document.body.removeChild(ghostElement);
+                ghostElement = null;
+
+                document.querySelectorAll('.kanban-column').forEach(col => {
+                    col.classList.remove('drag-over');
+                });
+            }
+
+            touchedElement = null;
+            draggedTask = null;
+            touchStartPos = null;
+        }
+
+        function startTouchDrag(taskCard, touch) {
+            draggedTask = {
+                id: taskCard.dataset.taskId,
+                element: taskCard
+            };
+
+            // ゴースト要素を作成
+            ghostElement = taskCard.cloneNode(true);
+            ghostElement.style.position = 'fixed';
+            ghostElement.style.left = (touch.clientX - 50) + 'px';
+            ghostElement.style.top = (touch.clientY - 50) + 'px';
+            ghostElement.style.width = taskCard.offsetWidth + 'px';
+            ghostElement.style.opacity = '0.7';
+            ghostElement.style.transform = 'rotate(5deg) scale(1.05)';
+            ghostElement.style.zIndex = '3000';
+            ghostElement.style.pointerEvents = 'none';
+            ghostElement.style.boxShadow = '0 20px 40px rgba(0, 212, 255, 0.5)';
+
+            document.body.appendChild(ghostElement);
+            taskCard.classList.add('dragging');
+
+            // 触覚フィードバック（サポートされている場合）
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+
+            showNotification('TOUCH DRAG STARTED', 'success');
+        }
+
+        // アニメーション関数
+        function animateTaskMove(element, callback) {
+            element.style.transition = 'all 0.5s ease';
+            element.style.transform = 'scale(1.1) rotateY(180deg)';
+            element.style.opacity = '0.5';
+
+            setTimeout(() => {
+                callback();
+                element.style.transform = '';
+                element.style.opacity = '';
+                setTimeout(() => {
+                    element.style.transition = '';
+                }, 500);
+            }, 250);
+        }
+
+        // タスク作成
+        async function createTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            if (!title) {
+                showNotification('TASK NAME REQUIRED', 'error');
+                return;
+            }
+
+            const taskData = {
+                title: title,
+                description: document.getElementById('taskDescription').value.trim(),
+                category: document.getElementById('taskCategory').value,
+                priority: document.getElementById('taskPriority').value,
+                due_date: document.getElementById('taskDueDate').value || null
+            };
+
+            try {
+                await apiCall('/api/tasks', {
+                    method: 'POST',
+                    body: JSON.stringify(taskData)
+                });
+
+                // フォームをクリア
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDescription').value = '';
+                document.getElementById('taskDueDate').value = '';
+
+                showNotification('TASK CREATED SUCCESSFULLY', 'success');
+            } catch (error) {
+                console.error('Task creation failed:', error);
+            }
+        }
+
+        // タスク更新（ロールバック機能付き）
+        async function updateTaskStatusWithRollback(taskId, newStatus, taskElement) {
+            try {
+                await apiCall(`/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                showNotification(`TASK MOVED TO ${newStatus.toUpperCase()}`, 'success');
+
+                // WebSocketで他のクライアントに通知
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({
+                        type: 'task_moved',
+                        taskId: taskId,
+                        newStatus: newStatus
+                    }));
+                }
+
+            } catch (error) {
+                console.error('Task update failed:', error);
+                showNotification('FAILED TO UPDATE TASK - ROLLING BACK', 'error');
+
+                // ロールバック: 元の位置に戻す
+                rollbackTaskMove(taskElement);
+            }
+        }
+
+        // タスク更新（従来版 - ステータス変更ドロップダウン用）
+        async function updateTaskStatus(taskId, status) {
+            try {
+                await apiCall(`/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: status })
+                });
+                showNotification('TASK STATUS UPDATED', 'success');
+
+                // DOM更新を即座に実行
+                loadTasks();
+
+            } catch (error) {
+                console.error('Task update failed:', error);
+                showNotification('FAILED TO UPDATE TASK', 'error');
+
+                // エラー時は元のタスクをリロード
+                loadTasks();
+            }
+        }
+
+        // ロールバック関数
+        function rollbackTaskMove(taskElement) {
+            if (originalParent && taskElement) {
+                taskElement.style.transition = 'all 0.3s ease-out';
+                taskElement.style.transform = 'scale(0.9) rotateY(-10deg)';
+                taskElement.style.opacity = '0.5';
+
+                setTimeout(() => {
+                    // 元の位置に戻す
+                    if (originalNextSibling) {
+                        originalParent.insertBefore(taskElement, originalNextSibling);
+                    } else {
+                        originalParent.appendChild(taskElement);
+                    }
+
+                    // ステータスドロップダウンを元に戻す
+                    const statusSelect = taskElement.querySelector('.status-select');
+                    if (statusSelect && draggedTask) {
+                        statusSelect.value = draggedTask.originalStatus;
+                    }
+
+                    // アニメーション復帰
+                    taskElement.style.transform = 'scale(1) rotateY(0deg)';
+                    taskElement.style.opacity = '1';
+
+                    setTimeout(() => {
+                        taskElement.classList.remove('moving');
+                        taskElement.style.transition = '';
+                        taskElement.style.transform = '';
+                        taskElement.style.opacity = '';
+                    }, 300);
+
+                    // カウンタを更新
+                    updateColumnCounts();
+
+                }, 150);
+            }
+        }
+
+        // 列カウント更新関数
+        function updateColumnCounts() {
+            const todoCount = document.getElementById('todoColumn').children.length;
+            const progressCount = document.getElementById('progressColumn').children.length;
+            const completedCount = document.getElementById('completedColumn').children.length;
+
+            document.getElementById('todoCount').textContent = todoCount;
+            document.getElementById('progressCount').textContent = progressCount;
+            document.getElementById('completedCount').textContent = completedCount;
+
+            // カウント更新アニメーション
+            [
+                document.getElementById('todoCount'),
+                document.getElementById('progressCount'),
+                document.getElementById('completedCount')
+            ].forEach(counter => {
+                counter.style.transform = 'scale(1.2)';
+                counter.style.color = '#00d4ff';
+                setTimeout(() => {
+                    counter.style.transform = 'scale(1)';
+                    counter.style.color = '';
+                }, 200);
+            });
+        }
+
+        // タスク編集
+        async function editTask(taskId) {
+            try {
+                const tasks = await apiCall('/api/tasks');
+                const task = tasks.find(t => t.id === taskId);
+                if (!task) {
+                    showNotification('TASK NOT FOUND', 'error');
+                    return;
+                }
+
+                currentEditingTask = task;
+
+                // モーダルにデータを設定
+                document.getElementById('editTaskTitle').value = task.title;
+                document.getElementById('editTaskDescription').value = task.description || '';
+                document.getElementById('editTaskCategory').value = task.category;
+                document.getElementById('editTaskPriority').value = task.priority;
+                document.getElementById('editTaskStatus').value = task.status;
+
+                if (task.due_date) {
+                    const dueDate = new Date(task.due_date);
+                    document.getElementById('editTaskDueDate').value = dueDate.toISOString().slice(0, 16);
+                } else {
+                    document.getElementById('editTaskDueDate').value = '';
+                }
+
+                // モーダルを表示
+                showEditModal();
+            } catch (error) {
+                console.error('Failed to load task for editing:', error);
+                showNotification('FAILED TO LOAD TASK', 'error');
+            }
+        }
+
+        // ステータス変更
+        async function changeTaskStatus(taskId, newStatus) {
+            try {
+                await updateTaskStatus(taskId, newStatus);
+                showNotification(`TASK MOVED TO ${newStatus.toUpperCase()}`, 'success');
+            } catch (error) {
+                console.error('Status change failed:', error);
+                // エラー時は元のタスクをリロード
+                loadTasks();
+            }
+        }
+
+        // タスク削除
+        async function deleteTask(taskId) {
+            if (!confirm('DELETE THIS TASK?')) return;
+
+            try {
+                await apiCall(`/api/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+                showNotification('TASK DELETED', 'success');
+            } catch (error) {
+                console.error('Task deletion failed:', error);
+            }
+        }
+
+        // モーダル表示
+        function showEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+
+        // モーダル非表示
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                currentEditingTask = null;
+            }, 300);
+        }
+
+        // タスク変更保存
+        async function saveTaskChanges() {
+            if (!currentEditingTask) return;
+
+            const title = document.getElementById('editTaskTitle').value.trim();
+            if (!title) {
+                showNotification('TASK NAME REQUIRED', 'error');
+                return;
+            }
+
+            const updatedTask = {
+                title: title,
+                description: document.getElementById('editTaskDescription').value.trim(),
+                category: document.getElementById('editTaskCategory').value,
+                priority: document.getElementById('editTaskPriority').value,
+                status: document.getElementById('editTaskStatus').value,
+                due_date: document.getElementById('editTaskDueDate').value || null
+            };
+
+            try {
+                await apiCall(`/api/tasks/${currentEditingTask.id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(updatedTask)
+                });
+
+                closeEditModal();
+                showNotification('TASK UPDATED SUCCESSFULLY', 'success');
+            } catch (error) {
+                console.error('Task update failed:', error);
+                showNotification('FAILED TO UPDATE TASK', 'error');
+            }
+        }
+
+        // Delete確認ダイアログの関数
+        let taskToDelete = null;
+
+        function confirmDeleteTask() {
+            if (!currentEditingTask) return;
+
+            taskToDelete = currentEditingTask;
+            document.getElementById('confirmTaskName').textContent = currentEditingTask.title;
+
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+
+        function closeDeleteConfirm() {
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                taskToDelete = null;
+            }, 300);
+        }
+
+        async function executeDeleteTask() {
+            if (!taskToDelete) return;
+
+            try {
+                await apiCall(`/api/tasks/${taskToDelete.id}`, {
+                    method: 'DELETE'
+                });
+
+                showNotification('TASK DELETED SUCCESSFULLY', 'success');
+                closeDeleteConfirm();
+                closeEditModal();
+                loadTasks(); // リストを再読み込み
+
+            } catch (error) {
+                console.error('Delete failed:', error);
+                showNotification('FAILED TO DELETE TASK', 'error');
+            }
+        }
+
+        // タスク一覧読み込み
+        async function loadTasks() {
+            try {
+                const tasks = await apiCall('/api/tasks');
+                displayTasksInKanban(tasks);
+                updateTaskCounts(tasks);
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+            }
+        }
+
+        // Kanbanボードにタスク表示
+        function displayTasksInKanban(tasks) {
+            // カラムをクリア
+            document.getElementById('todoColumn').innerHTML = '';
+            document.getElementById('progressColumn').innerHTML = '';
+            document.getElementById('completedColumn').innerHTML = '';
+
+            tasks.forEach(task => {
+                const taskCard = createTaskCard(task);
+
+                switch(task.status) {
+                    case 'Pending':
+                        document.getElementById('todoColumn').appendChild(taskCard);
+                        break;
+                    case 'In Progress':
+                        document.getElementById('progressColumn').appendChild(taskCard);
+                        break;
+                    case 'Completed':
+                        document.getElementById('completedColumn').appendChild(taskCard);
+                        break;
+                }
+            });
+        }
+
+        // タスクカード作成
+        function createTaskCard(task) {
+            const taskDiv = document.createElement('div');
+            const priorityClass = `priority-${task.priority.toLowerCase()}`;
+
+            taskDiv.className = `task-card ${priorityClass}`;
+            taskDiv.draggable = true;
+            taskDiv.dataset.taskId = task.id;
+            taskDiv.dataset.status = task.status;
+            taskDiv.addEventListener('dragstart', drag);
+
+            // タイトルの文字数制限（10文字）
+            const displayTitle = task.title.length > 10
+                ? task.title.substring(0, 10) + '...'
+                : task.title;
+
+            // 締切日のフォーマット
+            let deadlineHtml = '';
+            if (task.due_date) {
+                const dueDate = new Date(task.due_date);
+                const now = new Date();
+                const isOverdue = dueDate < now && task.status !== 'Completed';
+                const year = dueDate.getFullYear();
+                const month = dueDate.getMonth() + 1;
+                const day = dueDate.getDate();
+                const currentYear = now.getFullYear();
+
+                // 年が同じ場合は "9/25" 形式、違う場合は "2025/9/25" 形式
+                const dateStr = year === currentYear
+                    ? `${month}/${day}`
+                    : `${year}/${month}/${day}`;
+
+                const deadlineColor = isOverdue ? '#ff4444' : '#a0a0a0';
+                deadlineHtml = `<div class="task-deadline" style="color: ${deadlineColor};">${dateStr}</div>`;
+            }
+
+            // HIGH優先度バッジ
+            const priorityBadge = task.priority === 'High'
+                ? '<span class="priority-badge-high">HIGH</span>'
+                : '';
+
+            // シンプル化されたカードレイアウト: タスク名 + HIGH優先度 + 小さなEditボタン + 締切
+            taskDiv.innerHTML = `
+                <div class="task-content">
+                    <div class="task-title-simple" title="${task.title}">${displayTitle}</div>
+                    ${priorityBadge}
+                    <button class="btn-edit-mini" onclick="editTask(${task.id})" title="編集: ${task.title}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                        </svg>
+                    </button>
+                </div>
+                ${deadlineHtml}
+            `;
+
+            return taskDiv;
+        }
+
+        // タスク数更新
+        function updateTaskCounts(tasks) {
+            const todo = tasks.filter(t => t.status === 'Pending').length;
+            const progress = tasks.filter(t => t.status === 'In Progress').length;
+            const completed = tasks.filter(t => t.status === 'Completed').length;
+
+            document.getElementById('todoCount').textContent = todo;
+            document.getElementById('progressCount').textContent = progress;
+            document.getElementById('completedCount').textContent = completed;
+        }
+
+
+
+        // ページ遷移関数
+        function goToCreatePage() {
+            window.location.href = '/create';
+        }
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            connectWebSocket();
+            loadTasks();
+            // setupTouchEvents(); // 改善版タッチハンドラーを使用
+
+            // モーダル外クリックで閉じる
+            document.getElementById('editModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeEditModal();
+                }
+            });
+
+            // ESCキーでモーダルを閉じる
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeEditModal();
+                }
+            });
+
+            // カスタムドラッグ実装（より精密なマウス追従）
+            let customDragState = {
+                isDragging: false,
+                draggedElement: null,
+                originalElement: null,
+                ghostElement: null,
+                offsetX: 0,
+                offsetY: 0,
+                currentDropZone: null
+            };
+
+            function initCustomDrag() {
+                document.addEventListener('mousedown', handleCustomMouseDown);
+                document.addEventListener('mousemove', handleCustomMouseMove);
+                document.addEventListener('mouseup', handleCustomMouseUp);
+                document.addEventListener('touchstart', handleCustomTouchStart, { passive: false });
+                document.addEventListener('touchmove', handleCustomTouchMove, { passive: false });
+                document.addEventListener('touchend', handleCustomTouchEnd);
+            }
+
+            function handleCustomMouseDown(e) {
+                const taskCard = e.target.closest('.task-card');
+                if (!taskCard || e.button !== 0) return; // 左クリックのみ
+
+                // Alt/Option キーでカスタムドラッグを有効化
+                if (!e.altKey) return;
+
+                e.preventDefault();
+                startCustomDrag(taskCard, e.clientX, e.clientY);
+            }
+
+            function handleCustomTouchStart(e) {
+                const taskCard = e.target.closest('.task-card');
+                if (!taskCard || e.touches.length !== 1) return;
+
+                // タッチターゲットがボタンやドロップダウンでない場合のみドラッグ開始
+                const targetElement = e.target;
+                if (targetElement.tagName === 'BUTTON' ||
+                    targetElement.tagName === 'SELECT' ||
+                    targetElement.closest('button') ||
+                    targetElement.closest('select')) {
+                    return;
+                }
+
+                // 1本指でのタッチドラッグを有効化
+                e.preventDefault();
+                const touch = e.touches[0];
+
+                // 短い遅延でドラッグ開始（長押し判定）
+                setTimeout(() => {
+                    if (customDragState.isDragging) return; // 既にドラッグ中なら無視
+                    startCustomDrag(taskCard, touch.clientX, touch.clientY);
+                }, 200);
+            }
+
+            function startCustomDrag(taskCard, clientX, clientY) {
+                const rect = taskCard.getBoundingClientRect();
+
+                customDragState.isDragging = true;
+                customDragState.originalElement = taskCard;
+                customDragState.offsetX = clientX - rect.left;
+                customDragState.offsetY = clientY - rect.top;
+
+                // ゴーストエレメント作成
+                const ghost = taskCard.cloneNode(true);
+                ghost.id = 'custom-drag-ghost';
+                ghost.style.cssText = `
+                    position: fixed;
+                    z-index: 99999;
+                    pointer-events: none;
+                    width: ${rect.width}px;
+                    height: ${rect.height}px;
+                    transform: rotate(5deg) scale(1.05);
+                    opacity: 0.9;
+                    filter: drop-shadow(0 15px 35px rgba(0, 255, 255, 0.5)) drop-shadow(0 0 25px rgba(255, 0, 255, 0.4));
+                    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+                    border: 3px solid rgba(0, 255, 255, 0.8);
+                    border-radius: 12px;
+                    transition: all 0.1s ease-out;
+                `;
+
+                document.body.appendChild(ghost);
+                customDragState.ghostElement = ghost;
+
+                // 元のエレメントを半透明に
+                taskCard.style.opacity = '0.3';
+                taskCard.style.transform = 'scale(0.95)';
+
+                // ボディにドラッグ状態クラスを追加
+                document.body.classList.add('custom-dragging');
+
+                // 初期位置設定
+                updateGhostPosition(clientX, clientY);
+
+                // ドロップゾーンハイライト
+                highlightDropZones(true);
+
+                showNotification('CUSTOM DRAG MODE - PRECISE CONTROL', 'success');
+            }
+
+            function handleCustomMouseMove(e) {
+                if (!customDragState.isDragging) return;
+                e.preventDefault();
+                updateGhostPosition(e.clientX, e.clientY);
+                updateDropZoneHighlight(e.clientX, e.clientY);
+            }
+
+            function handleCustomTouchMove(e) {
+                if (!customDragState.isDragging || e.touches.length !== 1) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                updateGhostPosition(touch.clientX, touch.clientY);
+                updateDropZoneHighlight(touch.clientX, touch.clientY);
+            }
+
+            function updateGhostPosition(clientX, clientY) {
+                if (!customDragState.ghostElement) return;
+
+                const x = clientX - customDragState.offsetX;
+                const y = clientY - customDragState.offsetY;
+
+                customDragState.ghostElement.style.left = x + 'px';
+                customDragState.ghostElement.style.top = y + 'px';
+
+                // ホバー効果でスケール調整
+                const scale = 1.05 + Math.sin(Date.now() / 200) * 0.02;
+                customDragState.ghostElement.style.transform = `rotate(5deg) scale(${scale})`;
+            }
+
+            function updateDropZoneHighlight(clientX, clientY) {
+                const element = document.elementFromPoint(clientX, clientY);
+                const dropZone = element?.closest('.column-content');
+
+                // 前のハイライトをクリア
+                if (customDragState.currentDropZone && customDragState.currentDropZone !== dropZone) {
+                    customDragState.currentDropZone.parentElement.classList.remove('custom-drag-over');
+                }
+
+                // 新しいハイライト
+                if (dropZone && dropZone !== customDragState.currentDropZone) {
+                    dropZone.parentElement.classList.add('custom-drag-over');
+                    customDragState.currentDropZone = dropZone;
+                }
+            }
+
+            function handleCustomMouseUp(e) {
+                if (!customDragState.isDragging) return;
+                finishCustomDrag(e.clientX, e.clientY);
+            }
+
+            function handleCustomTouchEnd(e) {
+                if (!customDragState.isDragging) return;
+                e.preventDefault();
+                const touch = e.changedTouches[0];
+                finishCustomDrag(touch.clientX, touch.clientY);
+            }
+
+            function finishCustomDrag(clientX, clientY) {
+                const element = document.elementFromPoint(clientX, clientY);
+                const dropZone = element?.closest('.column-content');
+                const targetColumn = dropZone?.closest('.kanban-column');
+
+                if (targetColumn && customDragState.originalElement) {
+                    const newStatus = targetColumn.dataset.status;
+                    const taskId = parseInt(customDragState.originalElement.dataset.taskId);
+                    const originalStatus = customDragState.originalElement.closest('.kanban-column').dataset.status;
+
+                    if (newStatus !== originalStatus) {
+                        // アニメーション付きで移動
+                        const ghost = customDragState.ghostElement;
+                        const targetRect = dropZone.getBoundingClientRect();
+
+                        ghost.style.transition = 'all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                        ghost.style.transform = 'rotate(0deg) scale(1)';
+                        ghost.style.left = targetRect.left + 'px';
+                        ghost.style.top = targetRect.top + 'px';
+                        ghost.style.opacity = '0';
+
+                        setTimeout(() => {
+                            // 実際のDOMを更新
+                            moveTaskToColumn(customDragState.originalElement, dropZone, newStatus);
+                            updateTaskStatusWithRollback(taskId, newStatus, customDragState.originalElement);
+                        }, 150);
+                    }
+                }
+
+                // クリーンアップ
+                cleanupCustomDrag();
+            }
+
+            function cleanupCustomDrag() {
+                if (customDragState.ghostElement) {
+                    customDragState.ghostElement.remove();
+                }
+
+                if (customDragState.originalElement) {
+                    customDragState.originalElement.style.opacity = '';
+                    customDragState.originalElement.style.transform = '';
+                }
+
+                // ボディクラスを削除
+                document.body.classList.remove('custom-dragging');
+
+                highlightDropZones(false);
+
+                customDragState = {
+                    isDragging: false,
+                    draggedElement: null,
+                    originalElement: null,
+                    ghostElement: null,
+                    offsetX: 0,
+                    offsetY: 0,
+                    currentDropZone: null
+                };
+            }
+
+            function highlightDropZones(show) {
+                document.querySelectorAll('.kanban-column').forEach(column => {
+                    if (show) {
+                        column.classList.add('custom-drop-zone-active');
+                    } else {
+                        column.classList.remove('custom-drop-zone-active', 'custom-drag-over');
+                    }
+                });
+            }
+
+            // カスタムドラッグ初期化
+            initCustomDrag();
+
+            // iPadタッチインタラクション修正
+            function initTouchSupport() {
+                // すべてのボタンにタッチイベント追加
+                document.addEventListener('touchend', handleGlobalTouchEnd, { passive: false });
+
+                // ドロップダウンのタッチ対応を改善
+                document.querySelectorAll('.status-select').forEach(select => {
+                    select.addEventListener('touchstart', handleSelectTouchStart, { passive: true });
+                    select.addEventListener('change', handleSelectChange);
+                });
+
+                // ボタンのタッチ対応
+                document.addEventListener('touchstart', handleButtonTouchStart, { passive: true });
+            }
+
+            function handleGlobalTouchEnd(e) {
+                // カスタムドラッグ中は処理しない
+                if (customDragState.isDragging) return;
+
+                const target = e.target;
+                const button = target.closest('button');
+                const select = target.closest('select');
+
+                if (button && !button.disabled) {
+                    e.preventDefault();
+
+                    // ボタンにタッチフィードバック
+                    button.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        button.style.transform = '';
+                        button.click(); // クリックイベントを発火
+                    }, 100);
+                }
+
+                if (select) {
+                    // セレクト要素は通常の動作を許可
+                    return;
+                }
+            }
+
+            function handleSelectTouchStart(e) {
+                const select = e.target;
+                select.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    select.style.transform = '';
+                }, 150);
+            }
+
+            function handleSelectChange(e) {
+                const select = e.target;
+                const taskCard = select.closest('.task-card');
+                if (!taskCard) return;
+
+                const taskId = parseInt(taskCard.dataset.taskId);
+                const newStatus = select.value;
+
+                // ステータス変更処理
+                updateTaskStatus(taskId, newStatus);
+
+                // 視覚的フィードバック
+                select.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.6)';
+                setTimeout(() => {
+                    select.style.boxShadow = '';
+                }, 500);
+            }
+
+            function handleButtonTouchStart(e) {
+                const button = e.target.closest('button');
+                if (!button) return;
+
+                // タッチフィードバック
+                button.style.transform = 'scale(0.98)';
+                button.style.opacity = '0.8';
+
+                setTimeout(() => {
+                    button.style.transform = '';
+                    button.style.opacity = '';
+                }, 150);
+            }
+
+            // iPadでのタッチとドラッグの競合を解決
+            let touchTimeout = null;
+            let touchStartPosition = null;
+
+            function handleImprovedTouchStart(e) {
+                if (e.touches.length !== 1) return;
+
+                const taskCard = e.target.closest('.task-card');
+                if (!taskCard) return;
+
+                const target = e.target;
+                // ボタンやセレクトの場合はドラッグを無効化
+                if (target.tagName === 'BUTTON' ||
+                    target.tagName === 'SELECT' ||
+                    target.closest('button') ||
+                    target.closest('select')) {
+                    return;
+                }
+
+                touchStartPosition = {
+                    x: e.touches[0].clientX,
+                    y: e.touches[0].clientY,
+                    element: taskCard
+                };
+
+                // 短い遅延後にドラッグ開始判定
+                touchTimeout = setTimeout(() => {
+                    if (touchStartPosition) {
+                        startCustomDrag(taskCard, touchStartPosition.x, touchStartPosition.y);
+                    }
+                }, 300);
+            }
+
+            function handleImprovedTouchMove(e) {
+                if (!touchStartPosition) return;
+
+                const touch = e.touches[0];
+                const deltaX = Math.abs(touch.clientX - touchStartPosition.x);
+                const deltaY = Math.abs(touch.clientY - touchStartPosition.y);
+
+                // 移動距離が大きい場合は即座にドラッグ開始
+                if (deltaX > 15 || deltaY > 15) {
+                    clearTimeout(touchTimeout);
+                    if (!customDragState.isDragging) {
+                        e.preventDefault();
+                        startCustomDrag(touchStartPosition.element, touchStartPosition.x, touchStartPosition.y);
+                    }
+                    touchStartPosition = null;
+                }
+            }
+
+            function handleImprovedTouchEnd(e) {
+                clearTimeout(touchTimeout);
+                touchStartPosition = null;
+            }
+
+            // 改善されたタッチハンドラーを追加
+            document.addEventListener('touchstart', handleImprovedTouchStart, { passive: false });
+            document.addEventListener('touchmove', handleImprovedTouchMove, { passive: false });
+            document.addEventListener('touchend', handleImprovedTouchEnd, { passive: false });
+
+            // タッチサポート初期化
+            initTouchSupport();
+
+            // 定期的にタスクを更新
+            setInterval(() => {
+                loadTasks();
+            }, 30000); // 30秒毎
+        });
+    </script>
+</body>
+</html>

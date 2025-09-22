@@ -1,0 +1,65 @@
+{
+  "project_info": {
+    "name": "todo_dashboard_app",
+    "created_at": "2025-09-21T12:58:02.946078",
+    "generator": "AutoCreator v1.0",
+    "type": "web_app",
+    "complexity": "enterprise"
+  },
+  "analysis": {
+    "features": [
+      "UI",
+      "編集",
+      "作成",
+      "API",
+      "通知",
+      "検索",
+      "レポート",
+      "管理",
+      "データベース",
+      "表示",
+      "リアルタイム"
+    ],
+    "technical_requirements": [
+      "Python",
+      "JavaScript",
+      "データベース",
+      "機械学習",
+      "Web"
+    ],
+    "dependencies": [
+      "database",
+      "frontend_framework",
+      "requests",
+      "web_framework",
+      "database_orm",
+      "flask/django"
+    ],
+    "estimated_hours": 69.5
+  },
+  "generation_results": {
+    "total_tasks": 5,
+    "successful_tasks": 5,
+    "generated_files": 7,
+    "file_list": [
+      "main.py",
+      "main.py",
+      "main.py",
+      "test_main.py",
+      "README.md",
+      "requirements.txt",
+      ".gitignore"
+    ]
+  },
+  "next_steps": [
+    "プロジェクトディレクトリに移動: cd generated_projects/todo_dashboard_app",
+    "仮想環境を作成: python -m venv venv",
+    "仮想環境を有効化: source venv/bin/activate (Linux/Mac) または venv\\Scripts\\activate (Windows)",
+    "依存関係をインストール: pip install -r requirements.txt",
+    "データベースを初期化: python init_db.py",
+    "開発サーバーを起動: uvicorn main:app --reload",
+    "ブラウザで http://localhost:8000 にアクセス",
+    "テストを実行: pytest tests/ -v",
+    "コードをgitで管理: git init && git add . && git commit -m 'Initial commit'"
+  ]
+}
